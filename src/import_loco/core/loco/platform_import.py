@@ -4,7 +4,7 @@ import shutil
 import zipfile
 from typing import List, Optional
 
-from import_loco.core.exceptions import LocoParserError, LocoNetworkError
+from import_loco.core.exceptions import LocoConfigError, LocoParserError, LocoNetworkError
 from import_loco.core.loco.loco_network import fetch_archive, fetch_tags
 from import_loco.helpers.constants import TMP_FOLDER, BOLD_TEXT, END_TEXT
 from import_loco.core.platforms.platform import Platform
@@ -43,7 +43,8 @@ def _download_archive(platform: Platform, resource_type: str) -> str:
 
 
 def _compute_filters(platform: Platform, resource_type: str) -> str:
-    platform_filters = platform.get_loco_filters(resource_type)
+    # Loco keeps an asset only if it carries every positive tag: `include_filters` narrows the import to tagged assets.
+    platform_filters = [*platform.get_loco_filters(resource_type), *_read_tag_list(platform, "include_filters")]
     project_filters = platform.config.get("filters", [])
 
     if not project_filters:
@@ -60,6 +61,13 @@ def _compute_filters(platform: Platform, resource_type: str) -> str:
     ]
 
     return ",".join([*platform_filters, *not_filters])
+
+
+def _read_tag_list(platform: Platform, option: str) -> List[str]:
+    tags = platform.config.get(option, [])
+    if not isinstance(tags, list) or not all(isinstance(tag, str) for tag in tags):
+        raise LocoConfigError(f"'{option}' must be a list of Loco tags")
+    return tags
 
 
 def _extract_archive(archive_path: str) -> str:

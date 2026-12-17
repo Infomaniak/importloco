@@ -96,6 +96,7 @@ main_target_localizable_path: /path/to/MainTarget  # For InfoPlist.strings
 
 languages: [ en, fr, de, es, it ] # Optional, defaults to de, en, es, fr, it
 filters: [ common ]  # Optional for additional Loco tag filters
+include_filters: [ linux ]  # Optional: only import the assets carrying every listed tag
 ```
 
 ### All Configuration Options
@@ -107,6 +108,7 @@ filters: [ common ]  # Optional for additional Loco tag filters
 | `main_target_localizable_path` | No       | iOS only: path for InfoPlist.strings                      |
 | `languages`                    | No       | List of language codes (defaults to `de, en, es, fr, it`) |
 | `filters`                      | No       | Additional Loco tag filters to include                    |
+| `include_filters`              | No       | Only import the assets carrying every listed Loco tag     |
 
 ## Validation
 
